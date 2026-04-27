@@ -1,0 +1,46 @@
+{% extends 'generic/object.html' %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col col-md-6">
+      <div class="card">
+        <h5 class="card-header">Flexoptix Serial</h5>
+        <table class="table table-hover attr-table">
+          <tr>
+            <th scope="row">Serial</th>
+            <td>{{ object.serial }}</td>
+          </tr>
+          <tr>
+            <th scope="row">Fetched at</th>
+            <td>{{ object.fetched_at|default:"—" }}</td>
+          </tr>
+          {% if object.last_error %}
+          <tr>
+            <th scope="row">Last error</th>
+            <td class="text-danger">{{ object.last_error }}</td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+      <div class="card">
+        <h5 class="card-header">Payload</h5>
+        <pre class="card-body"><code>{{ object.payload|pprint }}</code></pre>
+      </div>
+      {% include 'inc/panels/custom_fields.html' %}
+    </div>
+    <div class="col col-md-6">
+      <div class="card">
+        <h5 class="card-header">Actions</h5>
+        <div class="card-body">
+          <form method="post" action="{% url 'plugins:flexoptix_api:flexoptixserial_refresh' pk=object.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+              <i class="mdi mdi-refresh"></i> Refresh from Flexoptix
+            </button>
+          </form>
+        </div>
+      </div>
+      {% include 'inc/panels/tags.html' %}
+    </div>
+  </div>
+{% endblock content %}

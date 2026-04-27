@@ -1,0 +1,73 @@
+<div class="card">
+  <h5 class="card-header">Flexoptix Info</h5>
+  <div class="card-body">
+    {% if error %}
+      <div class="alert alert-danger" role="alert">
+        <i class="mdi mdi-alert-circle"></i> {{ error }}
+      </div>
+    {% elif item %}
+      <table class="table table-hover attr-table">
+        <colgroup>
+          <col style="width: 40%">
+          <col style="width: 60%">
+        </colgroup>
+        {% if item.product.name %}
+        <tr>
+          <th colspan="2" class="table-light pt-3"><strong>{{ item.product.name }}</strong></th>
+        </tr>
+        {% endif %}
+        <tr>
+          <th scope="row">Serial Number</th>
+          <td>{{ item.serial_number }}</td>
+        </tr>
+        <tr>
+          <th scope="row">SKU</th>
+          <td><code>{{ item.sku }}</code></td>
+        </tr>
+        {% if item.product.product_sku %}
+        <tr>
+          <th scope="row">Product SKU</th>
+          <td><code>{{ item.product.product_sku }}</code></td>
+        </tr>
+        {% endif %}
+        {% if item.product.specifications %}
+        <tr>
+          <th colspan="2" class="table-light pt-3"><strong>Specifications</strong></th>
+        </tr>
+        {% for spec in item.product.specifications %}
+        <tr>
+          <th scope="row">{{ spec.label }}</th>
+          <td>{{ spec.value }}</td>
+        </tr>
+        {% endfor %}
+        {% endif %}
+        {% if item.order %}
+        <tr>
+          <th colspan="2" class="table-light pt-3"><strong>Order</strong></th>
+        </tr>
+        <tr>
+          <th scope="row">Order ID</th>
+          <td>{{ item.order.order_increment_id }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Order Date</th>
+          <td>{{ item.order.order_date }}</td>
+        </tr>
+        {% endif %}
+        {% if item.delivery %}
+        <tr>
+          <th colspan="2" class="table-light pt-3"><strong>Delivery</strong></th>
+        </tr>
+        <tr>
+          <th scope="row">Delivery Slip</th>
+          <td>{{ item.delivery.delivery_slip_number }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Delivery Date</th>
+          <td>{{ item.delivery.delivery_slip_date }}</td>
+        </tr>
+        {% endif %}
+      </table>
+    {% endif %}
+  </div>
+</div>
