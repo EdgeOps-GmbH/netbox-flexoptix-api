@@ -1,0 +1,81 @@
+# See PEP 518 for the spec of this file
+# https://www.python.org/dev/peps/pep-0518/
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flexoptix-api"
+version = "0.1.0"
+authors = [{ name = "Moritz Frenzel", email = "moritz.frenzel@edgeops.de" }]
+description = "NetBox plugin for flexoptix_api."
+readme = "README.md"
+license-files = ["LICENSE"]
+keywords = ["netbox", "netbox-plugin"]
+
+classifiers = [
+    'Development Status :: 3 - Alpha',
+    'Framework :: Django',
+    'Framework :: Django :: 5.1',
+    'Intended Audience :: Developers',
+    'Intended Audience :: System Administrators',
+    'Intended Audience :: Telecommunications Industry',
+    'Natural Language :: English',
+    'Programming Language :: Python :: 3 :: Only',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
+    'Programming Language :: Python :: 3.14',
+    'Topic :: System :: Networking',
+]
+
+requires-python = ">=3.12.0"
+
+[project.optional-dependencies]
+test = [
+    "check-manifest==0.51",
+    "ruff==0.14.14",
+    "pre-commit==6.0.0",
+    "pytest==9.0.2",
+    "mockito==1.5.4",
+    "django>=5.1,<5.3",
+    "requests>=2.31",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[project.urls]
+Documentation = "https://github.com/momorientes/flexoptix-api/blob/main/README.md"
+Source = "https://github.com/momorientes/flexoptix-api"
+Tracker = "https://github.com/momorientes/flexoptix-api/issues"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501", # line too long, handled by ruff-format
+    "B008", # do not perform function calls in argument defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["flexoptix_api*"]
+
+[tool.setuptools.package-data]
+flexoptix_api = ["templates/**", "static/**", "locale/**/*.mo"]

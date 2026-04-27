@@ -1,0 +1,8 @@
+ruff==0.14.14
+pip==26.0
+check-manifest==0.51
+pre-commit==4.5.1
+pytest==9.0.2
+mockito==1.5.4
+django>=5.1,<5.3
+requests>=2.31
