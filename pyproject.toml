@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "flexoptix-api"
 version = "0.1.0"
-authors = [{ name = "Moritz Frenzel", email = "moritz.frenzel@edgeops.de" }]
+authors = [{ name = "Moritz Frenzel", email = "hello@edgeops.de" }]
 description = "NetBox plugin for flexoptix_api."
 readme = "README.md"
 license-files = ["LICENSE"]

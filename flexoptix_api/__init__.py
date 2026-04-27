@@ -8,7 +8,7 @@ https://docs.netbox.dev/en/stable/plugins/development/#pluginconfig-attributes
 """
 
 __author__ = """Moritz Frenzel"""
-__email__ = "moritz@noscito.network"
+__email__ = "hello@edgeops.de"
 __version__ = "0.1.0"
 
 
@@ -19,8 +19,8 @@ class Flexoptix_ApiConfig(PluginConfig):
     name = "flexoptix_api"
     verbose_name = "NetBox flexoptix_api Plugin"
     description = "NetBox plugin for flexoptix_api."
-    author= "Moritz Frenzel"
-    author_email = "moritz@noscito.network"
+    author = "Moritz Frenzel"
+    author_email = "hello@edgeops.de"
     version = __version__
     base_url = "flexoptix_api"
     min_version = "4.5.0"
