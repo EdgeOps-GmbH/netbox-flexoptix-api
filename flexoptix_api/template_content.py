@@ -10,11 +10,6 @@ from .client import (
 )
 
 TEMPLATE = "flexoptix_api/inc/cable_serial_info.html"
-CF_NAME = "flexoptix_serial"
-
-
-def _serial_from_cf(obj):
-    return (obj.custom_field_data or {}).get(CF_NAME)
 
 
 def _render_flexoptix_info(extension, serial):
@@ -57,7 +52,7 @@ class CableFlexoptixInfo(PluginTemplateExtension):
 
     def right_page(self):
         cable = self.context["object"]
-        return _render_flexoptix_info(self, _serial_from_cf(cable))
+        return _render_flexoptix_info(self, cable.label)
 
 
 class ModuleFlexoptixInfo(PluginTemplateExtension):
@@ -65,7 +60,7 @@ class ModuleFlexoptixInfo(PluginTemplateExtension):
 
     def right_page(self):
         module = self.context["object"]
-        return _render_flexoptix_info(self, _serial_from_cf(module))
+        return _render_flexoptix_info(self, module.serial)
 
 
 template_extensions = [CableFlexoptixInfo, ModuleFlexoptixInfo]

@@ -9,8 +9,6 @@ from .client import FlexoptixError, FlexoptixNotFound, get_serial
 
 logger = logging.getLogger(__name__)
 
-CF_NAME = "flexoptix_serial"
-
 # Map Flexoptix color names (lowercase) to NetBox 6-char hex codes
 COLOR_MAP = {
     "dark red": "aa1409",
@@ -71,14 +69,10 @@ def _get_spec(specifications, label):
     return None
 
 
-def _serial_from_cf(obj):
-    return (obj.custom_field_data or {}).get(CF_NAME)
-
-
 def update_cable_from_flexoptix(events):
     """
     EVENTS_PIPELINE handler: update cable color and length from Flexoptix API
-    when a cable carrying a flexoptix_serial custom field is created or updated.
+    when a cable with a label (serial number) is created or updated.
     """
     cable_ot = ObjectType.objects.get_by_natural_key("dcim", "cable")
 
@@ -89,7 +83,7 @@ def update_cable_from_flexoptix(events):
             continue
 
         cable = event["object"]
-        serial = _serial_from_cf(cable)
+        serial = cable.label
         if not serial:
             continue
 
