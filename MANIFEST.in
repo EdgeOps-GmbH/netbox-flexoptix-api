@@ -3,8 +3,11 @@ include README.md
 include COMPATIBILITY.md
 include CHANGELOG.md
 include pyproject.toml
+include *.yaml
 recursive-include flexoptix_api/templates *.html
 recursive-include flexoptix_api/migrations *.py
+recursive-include docs *.png
+recursive-include tests *.py
 graft flexoptix_api/management
 global-exclude __pycache__
 global-exclude *.py[cod]
