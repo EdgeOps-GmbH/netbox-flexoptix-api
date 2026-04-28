@@ -11,16 +11,16 @@ CF_DEFAULTS = {
 
 def create_custom_fields(apps, schema_editor):
     CustomField = apps.get_model("extras", "CustomField")
-    ObjectType = apps.get_model("core", "ObjectType")
+    ContentType = apps.get_model("contenttypes", "ContentType")
 
-    cable_ot = ObjectType.objects.get(app_label="dcim", model="cable")
-    module_ot = ObjectType.objects.get(app_label="dcim", model="module")
+    cable_ct, _ = ContentType.objects.get_or_create(app_label="dcim", model="cable")
+    module_ct, _ = ContentType.objects.get_or_create(app_label="dcim", model="module")
 
     cf, _ = CustomField.objects.update_or_create(
         name=CF_NAME,
         defaults=CF_DEFAULTS,
     )
-    cf.object_types.add(cable_ot, module_ot)
+    cf.object_types.add(cable_ct, module_ct)
 
 
 def remove_custom_fields(apps, schema_editor):
@@ -32,6 +32,7 @@ class Migration(migrations.Migration):
     dependencies = [
         ("flexoptix_api", "0001_initial"),
         ("extras", "0134_owner"),
+        ("dcim", "0001_initial"),
     ]
 
     operations = [
