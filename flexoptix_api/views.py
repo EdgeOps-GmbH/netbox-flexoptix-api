@@ -9,7 +9,7 @@ https://docs.netbox.dev/en/stable/development/views/
 """
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from netbox.plugins import get_plugin_config
@@ -26,14 +26,7 @@ from .client import (
 )
 
 
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Restrict access to staff users."""
-
-    def test_func(self):
-        return self.request.user.is_staff
-
-
-class DashboardView(StaffRequiredMixin, View):
+class DashboardView(LoginRequiredMixin, View):
     template_name = "flexoptix_api/dashboard.html"
 
     def get(self, request):
@@ -81,7 +74,7 @@ class FlexoptixSerialDeleteView(generic.ObjectDeleteView):
     queryset = models.FlexoptixSerial.objects.all()
 
 
-class FlexoptixSerialRefreshView(StaffRequiredMixin, View):
+class FlexoptixSerialRefreshView(LoginRequiredMixin, View):
     """POST-only action: re-fetch payload from Flexoptix for a single serial."""
 
     def post(self, request, pk):
