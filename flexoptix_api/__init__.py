@@ -4,7 +4,7 @@ NetBox flexoptix_api Plugin
 Plugin configuration for NetBox flexoptix_api Plugin.
 
 For a complete list of PluginConfig attributes, see:
-https://netboxlabs.com/docs/netbox/plugins/development/#pluginconfig-attributes
+https://docs.netbox.dev/en/stable/plugins/development/#pluginconfig-attributes
 """
 
 __author__ = """Moritz Frenzel"""

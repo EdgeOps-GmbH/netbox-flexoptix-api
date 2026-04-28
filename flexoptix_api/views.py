@@ -2,7 +2,10 @@
 Views for NetBox flexoptix_api Plugin.
 
 For more information on NetBox views, see:
-https://netboxlabs.com/docs/netbox/plugins/development/views/
+https://docs.netbox.dev/en/stable/plugins/development/views/
+
+For generic view classes, see:
+https://docs.netbox.dev/en/stable/development/views/
 """
 
 from django.contrib import messages

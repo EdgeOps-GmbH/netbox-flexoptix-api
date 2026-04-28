@@ -1,6 +1,5 @@
 from django.db import migrations
 
-
 CF_NAME = "flexoptix_serial"
 CF_DEFAULTS = {
     "type": "text",
@@ -30,7 +29,6 @@ def remove_custom_fields(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("flexoptix_api", "0001_initial"),
         ("extras", "0134_owner"),

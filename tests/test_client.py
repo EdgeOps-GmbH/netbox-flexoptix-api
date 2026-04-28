@@ -17,6 +17,7 @@ from flexoptix_api import client
 @pytest.fixture(autouse=True)
 def _reset_cache():
     from django.core.cache import cache
+
     cache.delete(client.TOKEN_CACHE_KEY)
     yield
     cache.delete(client.TOKEN_CACHE_KEY)
@@ -65,13 +66,16 @@ def test_authenticate_caches_token(configured):
 
 def test_get_serial_url_quotes_serial(configured, db):
     payload = {"serial_number": "X/Y", "product": {"name": "p"}}
-    with patch(
-        "flexoptix_api.client.requests.post",
-        return_value=_mock_response(json_data="tok"),
-    ), patch(
-        "flexoptix_api.client.requests.get",
-        return_value=_mock_response(json_data=payload),
-    ) as mock_get:
+    with (
+        patch(
+            "flexoptix_api.client.requests.post",
+            return_value=_mock_response(json_data="tok"),
+        ),
+        patch(
+            "flexoptix_api.client.requests.get",
+            return_value=_mock_response(json_data=payload),
+        ) as mock_get,
+    ):
         client.get_serial("X/Y", force_refresh=True)
         called_url = mock_get.call_args[0][0]
         assert "X%2FY" in called_url
@@ -94,12 +98,15 @@ def test_get_serial_returns_stale_on_failure(configured, db):
 
 
 def test_get_serial_404_raises(configured, db):
-    with patch(
-        "flexoptix_api.client.requests.post",
-        return_value=_mock_response(json_data="tok"),
-    ), patch(
-        "flexoptix_api.client.requests.get",
-        return_value=_mock_response(status=404),
+    with (
+        patch(
+            "flexoptix_api.client.requests.post",
+            return_value=_mock_response(json_data="tok"),
+        ),
+        patch(
+            "flexoptix_api.client.requests.get",
+            return_value=_mock_response(status=404),
+        ),
     ):
         with pytest.raises(client.FlexoptixNotFound):
             client.get_serial("MISSING", force_refresh=True)

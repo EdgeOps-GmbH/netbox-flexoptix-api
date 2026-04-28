@@ -19,8 +19,14 @@ urlpatterns = (
     path("flexoptix-serials/add/", views.FlexoptixSerialEditView.as_view(), name="flexoptixserial_add"),
     path("flexoptix-serials/<int:pk>/", views.FlexoptixSerialView.as_view(), name="flexoptixserial"),
     path("flexoptix-serials/<int:pk>/edit/", views.FlexoptixSerialEditView.as_view(), name="flexoptixserial_edit"),
-    path("flexoptix-serials/<int:pk>/delete/", views.FlexoptixSerialDeleteView.as_view(), name="flexoptixserial_delete"),
-    path("flexoptix-serials/<int:pk>/refresh/", views.FlexoptixSerialRefreshView.as_view(), name="flexoptixserial_refresh"),
+    path(
+        "flexoptix-serials/<int:pk>/delete/", views.FlexoptixSerialDeleteView.as_view(), name="flexoptixserial_delete"
+    ),
+    path(
+        "flexoptix-serials/<int:pk>/refresh/",
+        views.FlexoptixSerialRefreshView.as_view(),
+        name="flexoptixserial_refresh",
+    ),
     path(
         "flexoptix-serials/<int:pk>/changelog/",
         ObjectChangeLogView.as_view(),

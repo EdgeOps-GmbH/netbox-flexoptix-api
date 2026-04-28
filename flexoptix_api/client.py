@@ -51,10 +51,7 @@ def _config():
     api_user = get_plugin_config(PLUGIN_NAME, "api_user") or ""
     api_password = get_plugin_config(PLUGIN_NAME, "api_password") or ""
     if not api_base or not api_user or not api_password:
-        raise FlexoptixConfigError(
-            "flexoptix_api plugin not configured "
-            "(api_base, api_user, api_password required)"
-        )
+        raise FlexoptixConfigError("flexoptix_api plugin not configured (api_base, api_user, api_password required)")
     return api_base, api_user, api_password
 
 

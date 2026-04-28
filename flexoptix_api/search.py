@@ -15,15 +15,9 @@ class FlexoptixSerialIndex(SearchIndex):
 
     model = FlexoptixSerial
 
-    fields = (
-        ("serial", 100),
-    )
+    fields = (("serial", 100),)
 
-    display_attrs = (
-        "fetched_at",
-    )
+    display_attrs = ("fetched_at",)
 
 
-indexes = (
-    FlexoptixSerialIndex,
-)
+indexes = (FlexoptixSerialIndex,)

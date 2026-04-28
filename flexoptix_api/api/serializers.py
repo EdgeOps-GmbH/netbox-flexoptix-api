@@ -18,9 +18,7 @@ from ..models import FlexoptixSerial
 
 
 class FlexoptixSerialSerializer(NetBoxModelSerializer):
-    url = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:flexoptix_api-api:flexoptixserial-detail"
-    )
+    url = serializers.HyperlinkedIdentityField(view_name="plugins-api:flexoptix_api-api:flexoptixserial-detail")
 
     class Meta:
         model = FlexoptixSerial

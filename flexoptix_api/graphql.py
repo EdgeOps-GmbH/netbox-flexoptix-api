@@ -8,8 +8,6 @@ For Strawberry GraphQL documentation, see:
 https://strawberry.rocks/
 """
 
-from typing import List
-
 import strawberry
 import strawberry_django
 
@@ -18,10 +16,11 @@ from .models import FlexoptixSerial
 
 @strawberry_django.type(
     FlexoptixSerial,
-    fields='__all__',
+    fields="__all__",
 )
 class FlexoptixSerialType:
     """GraphQL type for FlexoptixSerial model."""
+
     pass
 
 
@@ -30,7 +29,7 @@ class FlexoptixSerialQuery:
     """GraphQL queries for NetBox flexoptix_api Plugin."""
 
     flexoptixserial: FlexoptixSerialType = strawberry_django.field()
-    flexoptixserial_list: List[FlexoptixSerialType] = strawberry_django.field()
+    flexoptixserial_list: list[FlexoptixSerialType] = strawberry_django.field()
 
 
 schema = [
