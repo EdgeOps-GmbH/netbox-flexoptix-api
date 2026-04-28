@@ -10,12 +10,11 @@ https://www.django-rest-framework.org/api-guide/routers/
 
 from netbox.api.routers import NetBoxRouter
 
-from .views import Flexoptix_ApiViewSet
+from .views import FlexoptixSerialViewSet
 
 app_name = "flexoptix_api"
 
 router = NetBoxRouter()
-router.register("flexoptix-apis", Flexoptix_ApiViewSet)
+router.register("flexoptix-serials", FlexoptixSerialViewSet)
 
 urlpatterns = router.urls
-

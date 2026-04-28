@@ -10,13 +10,13 @@ https://django-filter.readthedocs.io/
 
 from netbox.filtersets import NetBoxModelFilterSet
 
-from .models import Flexoptix_Api
+from .models import FlexoptixSerial
 
 
-class Flexoptix_ApiFilterSet(NetBoxModelFilterSet):
+class FlexoptixSerialFilterSet(NetBoxModelFilterSet):
     class Meta:
-        model = Flexoptix_Api
-        fields = ("id", "name")
+        model = FlexoptixSerial
+        fields = ("id", "serial")
 
     def search(self, queryset, name, value):
-        return queryset.filter(name__icontains=value)
+        return queryset.filter(serial__icontains=value)

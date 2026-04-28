@@ -11,13 +11,13 @@ https://django-tables2.readthedocs.io/
 import django_tables2 as tables
 from netbox.tables import NetBoxTable
 
-from .models import Flexoptix_Api
+from .models import FlexoptixSerial
 
 
-class Flexoptix_ApiTable(NetBoxTable):
-    name = tables.Column(linkify=True)
+class FlexoptixSerialTable(NetBoxTable):
+    serial = tables.Column(linkify=True)
 
     class Meta(NetBoxTable.Meta):
-        model = Flexoptix_Api
-        fields = ("pk", "id", "name", "actions")
-        default_columns = ("name",)
+        model = FlexoptixSerial
+        fields = ("pk", "id", "serial", "fetched_at", "last_error", "actions")
+        default_columns = ("serial", "fetched_at")

@@ -13,16 +13,27 @@ from django.urls import reverse
 from netbox.models import NetBoxModel
 
 
-class Flexoptix_Api(NetBoxModel):
-    name = models.CharField(max_length=100, unique=True)
+class FlexoptixSerial(NetBoxModel):
+    """
+    Persistent cache of payloads fetched from the Flexoptix API for a given
+    serial number. Flexoptix data is effectively immutable per serial, so
+    cache invalidation is explicit (refresh action / management command),
+    not TTL-based.
+    """
+
+    serial = models.CharField(max_length=128, unique=True)
+    payload = models.JSONField(blank=True, default=dict)
+    fetched_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.TextField(blank=True, default="")
 
     class Meta:
         app_label = "flexoptix_api"
-        ordering = ("name",)
-        verbose_name_plural = "Flexoptix_Apis"
+        ordering = ("serial",)
+        verbose_name = "Flexoptix Serial"
+        verbose_name_plural = "Flexoptix Serials"
 
     def __str__(self):
-        return self.name
+        return self.serial
 
     def get_absolute_url(self):
-        return reverse("plugins:flexoptix_api:flexoptixapi", args=[self.pk])
+        return reverse("plugins:flexoptix_api:flexoptixserial", args=[self.pk])

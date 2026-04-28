@@ -10,11 +10,10 @@ https://www.django-rest-framework.org/api-guide/viewsets/
 
 from netbox.api.viewsets import NetBoxModelViewSet
 
-from ..models import Flexoptix_Api
-from .serializers import Flexoptix_ApiSerializer
+from ..models import FlexoptixSerial
+from .serializers import FlexoptixSerialSerializer
 
 
-class Flexoptix_ApiViewSet(NetBoxModelViewSet):
-    queryset = Flexoptix_Api.objects.all()
-    serializer_class = Flexoptix_ApiSerializer
-
+class FlexoptixSerialViewSet(NetBoxModelViewSet):
+    queryset = FlexoptixSerial.objects.all()
+    serializer_class = FlexoptixSerialSerializer

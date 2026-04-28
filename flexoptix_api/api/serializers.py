@@ -14,14 +14,26 @@ https://www.django-rest-framework.org/api-guide/serializers/
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
 
-from ..models import Flexoptix_Api
+from ..models import FlexoptixSerial
 
 
-class Flexoptix_ApiSerializer(NetBoxModelSerializer):
+class FlexoptixSerialSerializer(NetBoxModelSerializer):
     url = serializers.HyperlinkedIdentityField(
-        view_name="plugins-api:flexoptix_api-api:flexoptixapi-detail"
+        view_name="plugins-api:flexoptix_api-api:flexoptixserial-detail"
     )
 
     class Meta:
-        model = Flexoptix_Api
-        fields = ("id", "url", "display", "name", "tags", "custom_fields", "created", "last_updated")
+        model = FlexoptixSerial
+        fields = (
+            "id",
+            "url",
+            "display",
+            "serial",
+            "payload",
+            "fetched_at",
+            "last_error",
+            "tags",
+            "custom_fields",
+            "created",
+            "last_updated",
+        )

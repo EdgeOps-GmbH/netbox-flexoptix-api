@@ -1,77 +1,55 @@
-import html
-
-import requests
-from django.conf import settings
 from netbox.plugins import PluginTemplateExtension
 
+from .client import (
+    FlexoptixAuthError,
+    FlexoptixConfigError,
+    FlexoptixConnectionError,
+    FlexoptixError,
+    FlexoptixNotFound,
+    get_serial,
+)
+
 TEMPLATE = "flexoptix_api/inc/cable_serial_info.html"
+CF_NAME = "flexoptix_serial"
 
 
-def _render_flexoptix_info(extension, serial_number):
-    if not serial_number:
+def _serial_from_cf(obj):
+    return (obj.custom_field_data or {}).get(CF_NAME)
+
+
+def _render_flexoptix_info(extension, serial):
+    if not serial:
         return ""
 
-    config = settings.PLUGINS_CONFIG.get("flexoptix_api", {})
-    api_base = config.get("api_base", "").rstrip("/")
-    api_user = config.get("api_user", "")
-    api_password = config.get("api_password", "")
-
-    if not api_base or not api_user or not api_password:
+    try:
+        item = get_serial(serial)
+    except FlexoptixConfigError:
         return extension.render(
             TEMPLATE,
             extra_context={"error": "Flexoptix API plugin not configured."},
         )
-
-    try:
-        token_resp = requests.post(
-            f"{api_base}/integration/customer/token",
-            json={"username": api_user, "password": api_password},
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-            timeout=10,
+    except FlexoptixAuthError:
+        return extension.render(
+            TEMPLATE,
+            extra_context={"error": "Flexoptix API authentication failed."},
         )
-        token_resp.raise_for_status()
-        token = token_resp.json()
-
-        serial_resp = requests.get(
-            f"{api_base}/flexoptix/serial-number/{serial_number}",
-            headers={"Accept": "application/json", "Authorization": f"Bearer {token}"},
-            timeout=10,
+    except FlexoptixNotFound:
+        return extension.render(
+            TEMPLATE,
+            extra_context={"error": f"Serial number '{serial}' not found in Flexoptix."},
         )
-        serial_resp.raise_for_status()
-        data = serial_resp.json()
+    except FlexoptixConnectionError as exc:
+        return extension.render(
+            TEMPLATE,
+            extra_context={"error": f"Could not reach Flexoptix API: {exc}"},
+        )
+    except FlexoptixError as exc:
+        return extension.render(
+            TEMPLATE,
+            extra_context={"error": f"Flexoptix API error: {exc}"},
+        )
 
-        if isinstance(data, list):
-            item = data[0] if data else None
-        else:
-            item = data
-
-        if not item:
-            return extension.render(
-                TEMPLATE,
-                extra_context={"error": f"Serial number '{serial_number}' not found in Flexoptix."},
-            )
-
-        if item.get("product", {}).get("name"):
-            item["product"]["name"] = html.unescape(item["product"]["name"])
-
-        return extension.render(TEMPLATE, extra_context={"item": item})
-
-    except requests.exceptions.HTTPError as exc:
-        status = exc.response.status_code if exc.response is not None else "unknown"
-        if status == 401:
-            error = "Flexoptix API authentication failed."
-        elif status == 404:
-            error = f"Serial number '{serial_number}' not found in Flexoptix."
-        else:
-            error = f"Flexoptix API returned HTTP {status}."
-    except requests.exceptions.ConnectionError:
-        error = "Could not connect to Flexoptix API."
-    except requests.exceptions.Timeout:
-        error = "Flexoptix API request timed out."
-    except (requests.exceptions.RequestException, KeyError, IndexError) as exc:
-        error = f"Flexoptix API error: {exc}"
-
-    return extension.render(TEMPLATE, extra_context={"error": error})
+    return extension.render(TEMPLATE, extra_context={"item": item, "serial": serial})
 
 
 class CableFlexoptixInfo(PluginTemplateExtension):
@@ -79,7 +57,7 @@ class CableFlexoptixInfo(PluginTemplateExtension):
 
     def right_page(self):
         cable = self.context["object"]
-        return _render_flexoptix_info(self, cable.label)
+        return _render_flexoptix_info(self, _serial_from_cf(cable))
 
 
 class ModuleFlexoptixInfo(PluginTemplateExtension):
@@ -87,7 +65,7 @@ class ModuleFlexoptixInfo(PluginTemplateExtension):
 
     def right_page(self):
         module = self.context["object"]
-        return _render_flexoptix_info(self, module.serial)
+        return _render_flexoptix_info(self, _serial_from_cf(module))
 
 
 template_extensions = [CableFlexoptixInfo, ModuleFlexoptixInfo]

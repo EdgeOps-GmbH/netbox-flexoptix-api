@@ -9,7 +9,7 @@ from netbox.plugins import PluginMenuButton, PluginMenuItem
 
 plugin_buttons = [
     PluginMenuButton(
-        link="plugins:flexoptix_api:flexoptixapi_add",
+        link="plugins:flexoptix_api:flexoptixserial_add",
         title="Add",
         icon_class="mdi mdi-plus-thick",
     )
@@ -18,7 +18,11 @@ plugin_buttons = [
 menu_items = (
     PluginMenuItem(
         link="plugins:flexoptix_api:dashboard",
-        link_text="Flexoptix API",
+        link_text="Dashboard",
+    ),
+    PluginMenuItem(
+        link="plugins:flexoptix_api:flexoptixserial_list",
+        link_text="Cached Serials",
         buttons=plugin_buttons,
     ),
 )

@@ -13,27 +13,26 @@ from typing import List
 import strawberry
 import strawberry_django
 
-from .models import Flexoptix_Api
+from .models import FlexoptixSerial
 
 
 @strawberry_django.type(
-    Flexoptix_Api,
+    FlexoptixSerial,
     fields='__all__',
 )
-class Flexoptix_ApiType:
-    """GraphQL type for Flexoptix_Api model."""
+class FlexoptixSerialType:
+    """GraphQL type for FlexoptixSerial model."""
     pass
 
 
 @strawberry.type(name="Query")
-class Flexoptix_ApiQuery:
+class FlexoptixSerialQuery:
     """GraphQL queries for NetBox flexoptix_api Plugin."""
 
-    flexoptixapi: Flexoptix_ApiType = strawberry_django.field()
-    flexoptixapi_list: List[Flexoptix_ApiType] = strawberry_django.field()
+    flexoptixserial: FlexoptixSerialType = strawberry_django.field()
+    flexoptixserial_list: List[FlexoptixSerialType] = strawberry_django.field()
 
 
 schema = [
-    Flexoptix_ApiQuery,
+    FlexoptixSerialQuery,
 ]
-

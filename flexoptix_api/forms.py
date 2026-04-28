@@ -7,10 +7,10 @@ https://docs.netbox.dev/en/stable/plugins/development/forms/
 
 from netbox.forms import NetBoxModelForm
 
-from .models import Flexoptix_Api
+from .models import FlexoptixSerial
 
 
-class Flexoptix_ApiForm(NetBoxModelForm):
+class FlexoptixSerialForm(NetBoxModelForm):
     class Meta:
-        model = Flexoptix_Api
-        fields = ("name", "tags")
+        model = FlexoptixSerial
+        fields = ("serial", "tags")

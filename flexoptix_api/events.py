@@ -2,13 +2,14 @@ import logging
 import re
 from decimal import Decimal, InvalidOperation
 
-import requests
-from django.conf import settings
-
 from core.events import OBJECT_CREATED, OBJECT_UPDATED
 from core.models import ObjectType
 
-logger = logging.getLogger("flexoptix_api.events")
+from .client import FlexoptixError, FlexoptixNotFound, get_serial
+
+logger = logging.getLogger(__name__)
+
+CF_NAME = "flexoptix_serial"
 
 # Map Flexoptix color names (lowercase) to NetBox 6-char hex codes
 COLOR_MAP = {
@@ -70,10 +71,14 @@ def _get_spec(specifications, label):
     return None
 
 
+def _serial_from_cf(obj):
+    return (obj.custom_field_data or {}).get(CF_NAME)
+
+
 def update_cable_from_flexoptix(events):
     """
     EVENTS_PIPELINE handler: update cable color and length from Flexoptix API
-    when a cable with a label (serial number) is created or updated.
+    when a cable carrying a flexoptix_serial custom field is created or updated.
     """
     cable_ot = ObjectType.objects.get_by_natural_key("dcim", "cable")
 
@@ -84,60 +89,37 @@ def update_cable_from_flexoptix(events):
             continue
 
         cable = event["object"]
-        serial_number = cable.label
-        if not serial_number:
+        serial = _serial_from_cf(cable)
+        if not serial:
             continue
 
         try:
-            _update_cable_fields(cable, serial_number)
+            _update_cable_fields(cable, serial)
         except Exception:
             logger.exception(
                 "Failed to update cable %s (serial %s) from Flexoptix API",
                 cable.pk,
-                serial_number,
+                serial,
             )
 
 
-def _update_cable_fields(cable, serial_number):
-    """Fetch Flexoptix data and update cable color/length fields."""
-    config = settings.PLUGINS_CONFIG.get("flexoptix_api", {})
-    api_base = config.get("api_base", "").rstrip("/")
-    api_user = config.get("api_user", "")
-    api_password = config.get("api_password", "")
-
-    if not api_base or not api_user or not api_password:
-        logger.warning("Flexoptix API plugin not configured, skipping cable update")
-        return
-
-    # Authenticate
-    token_resp = requests.post(
-        f"{api_base}/integration/customer/token",
-        json={"username": api_user, "password": api_password},
-        headers={"Content-Type": "application/json", "Accept": "application/json"},
-        timeout=10,
-    )
-    token_resp.raise_for_status()
-    token = token_resp.json()
-
-    # Fetch serial number info
-    serial_resp = requests.get(
-        f"{api_base}/flexoptix/serial-number/{serial_number}",
-        headers={"Accept": "application/json", "Authorization": f"Bearer {token}"},
-        timeout=10,
-    )
-    serial_resp.raise_for_status()
-    data = serial_resp.json()
-
-    if isinstance(data, list):
-        item = data[0] if data else None
-    else:
-        item = data
-
-    if not item:
+def _update_cable_fields(cable, serial):
+    """Resolve cached/remote payload and apply length+color to the cable."""
+    try:
+        item = get_serial(serial)
+    except FlexoptixNotFound:
         logger.info(
-            "Flexoptix API returned no data for cable %s (serial %s), skipping update",
+            "Flexoptix has no data for cable %s (serial %s), skipping update",
             cable.pk,
-            serial_number,
+            serial,
+        )
+        return
+    except FlexoptixError as exc:
+        logger.warning(
+            "Flexoptix lookup failed for cable %s (serial %s): %s",
+            cable.pk,
+            serial,
+            exc,
         )
         return
 
@@ -145,22 +127,26 @@ def _update_cable_fields(cable, serial_number):
 
     update_fields = []
 
-    # Parse length
+    # Length
     length_value = _get_spec(specifications, "Length")
     if length_value:
         length, unit = _parse_length(length_value)
         if length is not None:
-            cable.length = length
-            cable.length_unit = unit
-            update_fields.extend(["length", "length_unit"])
+            if cable.length != length:
+                cable.length = length
+                update_fields.append("length")
+            if cable.length_unit != unit:
+                cable.length_unit = unit
+                update_fields.append("length_unit")
 
-    # Parse color
+    # Color
     color_value = _get_spec(specifications, "Sheath Color")
     if color_value:
         hex_color = COLOR_MAP.get(color_value.lower())
         if hex_color:
-            cable.color = hex_color
-            update_fields.append("color")
+            if cable.color != hex_color:
+                cable.color = hex_color
+                update_fields.append("color")
         else:
             logger.warning(
                 "Unknown Flexoptix color '%s' for cable %s, skipping color update",
