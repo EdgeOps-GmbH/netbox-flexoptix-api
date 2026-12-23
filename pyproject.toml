@@ -41,7 +41,7 @@ test = [
     "ruff==0.17.8",
     "pre-commit==4.7.0",
     "check-manifest==0.51",
-    "pytest==9.0.3",
+    "pytest==9.2.0",
     "pytest-django==4.14.0",
 ]
 
