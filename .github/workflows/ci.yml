@@ -55,3 +55,43 @@ jobs:
         with:
           name: dist
           path: dist/
+
+  pre-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: ${{ runner.os }}-precommit-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: uvx pre-commit run --all-files --show-diff-on-failure
+
+  result:
+    needs: [pre-commit, lint, manifest, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All expected jobs succeeded
+        env:
+          PRE_COMMIT: ${{ needs.pre-commit.result }}
+          LINT: ${{ needs.lint.result }}
+          MANIFEST: ${{ needs.manifest.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          fail=0
+          check() {
+            if [ "$3" != "$2" ]; then
+              echo "::error::$1: expected $2, got ${3:-nothing}"
+              fail=1
+            fi
+          }
+          check pre-commit success "$PRE_COMMIT"
+          check lint success "$LINT"
+          check manifest success "$MANIFEST"
+          check build success "$BUILD"
+          exit "$fail"
