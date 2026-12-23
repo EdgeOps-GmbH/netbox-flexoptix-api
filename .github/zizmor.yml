@@ -1,0 +1,7 @@
+# Reference copy: landscape ci/. Tags are accepted as pins (Dependabot keeps
+# them current); everything else uses zizmor's defaults.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin
