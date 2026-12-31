@@ -1,12 +1,20 @@
 ---
-# Patch and minor bumps merge once the required checks of the repo ruleset
-# (pre-commit, result) are green. Majors stay open for review.
+# Reference copy: landscape ci/deployments/automerge-template/. Do not edit here.
+# Dependabot updates of a code repo merge by themselves where the version
+# number promises compatibility: patch, minor and image digest bumps. Left for
+# a human: majors, and minors of what does not follow SemVer (0.x versions,
+# the Python image, Django).
+# Auto-merge waits for the required checks of the ruleset (pre-commit,
+# result); the audit is not one of them. The merge runs with a GitHub App
+# token: a merge by GITHUB_TOKEN starts no push workflow, so publish would
+# never see it.
 name: dependabot-auto-merge
+
 on: pull_request
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
   auto-merge:
@@ -20,11 +28,40 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Auto-merge patch/minor
-        if: >-
-          steps.meta.outputs.update-type == 'version-update:semver-patch'
-          || steps.meta.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --squash "$PR_URL"
+      # every dependency of a grouped PR has to qualify
+      - name: Compatible updates only
+        id: check
+        env:
+          DEPENDENCIES: ${{ steps.meta.outputs.updated-dependencies-json }}
+        run: |
+          jq -r '
+            def patch: .updateType == "version-update:semver-patch";
+            def digest: .updateType == "" and (.packageEcosystem | startswith("docker"));
+            def minor:
+              .updateType == "version-update:semver-minor"
+              and (.prevVersion | test("^v?[1-9]"))
+              and (.dependencyName | test("(^|/)python$|^[Dd]jango$") | not);
+            "merge=\(length > 0 and all(.[]; patch or minor or digest))"
+          ' <<<"$DEPENDENCIES" >> "$GITHUB_OUTPUT"
+
+      # org secrets APP_ID and APP_PRIVATE_KEY (Dependabot and Actions
+      # secrets; a run for dependabot[bot] only sees the Dependabot ones)
+      - name: App token for the merge
+        id: app-token
+        if: steps.check.outputs.merge == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
+      # `--auto` is refused once the required checks are already green; then
+      # the plain merge applies, which the ruleset still guards.
+      - name: Auto-merge
+        if: steps.check.outputs.merge == 'true'
+        run: gh pr merge --auto --squash "$PR_URL" || gh pr merge --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
